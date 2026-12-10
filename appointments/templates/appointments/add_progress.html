@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Progress Tracking</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px 15px;
+            font-family: Arial, sans-serif;
+            background: #f3f4f6;
+            color: #1f2937;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: #243b75;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            margin-top: 25px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+        }
+
+        label {
+            display: block;
+            margin: 15px 0 7px;
+            font-weight: bold;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #d1d5db;
+            border-radius: 7px;
+        }
+
+        button {
+            width: 100%;
+            margin-top: 20px;
+            padding: 12px;
+            background: #243b75;
+            color: white;
+            border: none;
+            border-radius: 7px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        .record {
+            padding: 15px;
+            margin-top: 15px;
+            background: #f8fafc;
+            border-left: 4px solid #243b75;
+            border-radius: 7px;
+        }
+
+        .message {
+            padding: 12px;
+            background: #dcfce7;
+            color: #166534;
+            border-radius: 7px;
+        }
+
+        .back {
+            display: inline-block;
+            margin-top: 20px;
+            color: #243b75;
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <h1>Student Progress Tracking</h1>
+
+    <div class="card">
+        <h2>Update Student Progress</h2>
+
+        {% if messages %}
+            {% for message in messages %}
+                <p class="message">{{ message }}</p>
+            {% endfor %}
+        {% endif %}
+
+        <form method="POST">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button type="submit">Save Progress</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <h2>Progress Records</h2>
+
+        {% for record in progress_records %}
+            <div class="record">
+                <h3>{{ record.student.name }}</h3>
+                <p><strong>Goal:</strong> {{ record.goal }}</p>
+                <p><strong>Progress:</strong> {{ record.progress_percentage }}%</p>
+                <p><strong>Status:</strong> {{ record.status }}</p>
+                <p><strong>Updated:</strong> {{ record.updated_at }}</p>
+            </div>
+        {% empty %}
+            <p>No progress records available yet.</p>
+        {% endfor %}
+    </div>
+
+    <a class="back" href="{% url 'mentor_appointments' %}">
+        ← Back to Mentor Appointments
+    </a>
+
+</div>
+</body>
+</html>

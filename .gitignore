@@ -1,0 +1,11 @@
+.env
+db.sqlite3
+db_backup_before_postgres.sqlite3
+sqlite_data.json
+__pycache__/
+*.py[cod]
+staticfiles/
+venv/
+.venv/
+.env.txt
+data_backup.json

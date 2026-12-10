@@ -1,0 +1,19 @@
+MENTORCONNECT ARCHITECTURE
+
+STUDENT             MENTOR
+    |                  |
+    +--------+---------+
+             |
+         FRONTEND
+        HTML + CSS
+             |
+             |
+       DJANGO BACKEND
+      Python + Django
+             |
+           MODELS
+             |
+             |
+       SQLITE DATABASE
+      Student | Mentor
+         | Appointment

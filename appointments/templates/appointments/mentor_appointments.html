@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mentor Appointments</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f3f4f6;
+            margin: 0;
+            padding: 25px;
+            color: #1f2937;
+        }
+        .container {
+            max-width: 900px;
+            margin: auto;
+        }
+        h1 { color: #243b75; text-align: center; }
+        .card {
+            background: white;
+            padding: 20px;
+            margin: 18px 0;
+            border-radius: 10px;
+            box-shadow: 0 3px 10px #00000012;
+        }
+        .status { font-weight: bold; }
+        a, button {
+            display: inline-block;
+            padding: 9px 14px;
+            margin: 5px;
+            border: 0;
+            border-radius: 6px;
+            text-decoration: none;
+            cursor: pointer;
+            color: white;
+            background: #243b75;
+        }
+        .reject { background: #dc2626; }
+        .accept { background: #15803d; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>Mentor Appointments</h1>
+
+    {% for appointment in appointments %}
+        <div class="card">
+            <h3>Student: {{ appointment.student.name }}</h3>
+            <p><strong>Date:</strong> {{ appointment.date }}</p>
+            <p><strong>Time:</strong> {{ appointment.time }}</p>
+            <p><strong>Message:</strong> {{ appointment.message }}</p>
+            <p>
+                <strong>Status:</strong>
+                <span class="status">{{ appointment.status }}</span>
+            </p>
+
+            {% if appointment.status == "Pending" %}
+                <a class="accept"
+                   href="{% url 'update_appointment_status' appointment.id 'Accepted' %}">
+                    Accept
+                </a>
+                <a class="reject"
+                   href="{% url 'update_appointment_status' appointment.id 'Rejected' %}">
+                    Reject
+                </a>
+            {% endif %}
+        </div>
+    {% empty %}
+        <div class="card">
+            <p>No appointments available.</p>
+        </div>
+    {% endfor %}
+
+    <a href="{% url 'add_progress' %}">Update Student Progress</a>
+</div>
+</body>
+</html>
