@@ -28,9 +28,10 @@ SECRET_KEY = os.getenv("SECRET_KEY")
 DEBUG = os.getenv("DEBUG", "True") == "True"
 
 ALLOWED_HOSTS = [
-    host.strip()
-    for host in os.getenv("ALLOWED_HOSTS", "127.0.0.1,localhost").split(",")
-    if host.strip()
+    host for host in os.getenv(
+        "ALLOWED_HOSTS",
+        "127.0.0.1,localhost,mentorconnect-2lvw.onrender.com"
+    ).split(",")
 ]
 
 
