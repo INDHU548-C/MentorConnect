@@ -27,11 +27,14 @@ def home(request):
                 student.department
             )
 
-            matching_mentors = [
-                mentor for mentor in mentors
-                if normalize_department(mentor.department)
-                == student_department
-            ]
+        matching_mentors = [
+           mentor for mentor in mentors
+           if normalize_department(mentor.department)
+           == student_department
+]
+
+if not matching_mentors:
+    matching_mentors = mentors
 
     return render(request, 'mentors/home.html', {
         'mentors': mentors,
