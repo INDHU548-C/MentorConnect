@@ -3,6 +3,7 @@ import re
 from django.shortcuts import render, redirect
 from django.contrib.auth import authenticate, login, logout
 from django.contrib import messages
+from django.contrib.auth.decorators import login_required
 
 from .models import Mentor
 from .forms import MentorLoginForm
@@ -10,16 +11,22 @@ from students.models import Student
 
 
 def normalize_department(department):
-    return re.sub(r'[^a-z0-9]', '', department.lower())
+    return re.sub(
+        r'[^a-z0-9]',
+        '',
+        (department or '').lower()
+    )
 
 
 def home(request):
     mentors = Mentor.objects.all()
-    matching_mentors = Mentor.objects.none()
+    matching_mentors = []
 
     if request.user.is_authenticated:
+        email = request.user.email or request.user.username
+
         student = Student.objects.filter(
-            email=request.user.email
+            email__iexact=email
         ).first()
 
         if student:
@@ -27,14 +34,14 @@ def home(request):
                 student.department
             )
 
-        matching_mentors = [
-           mentor for mentor in mentors
-           if normalize_department(mentor.department)
-           == student_department
-]
+            matching_mentors = [
+                mentor for mentor in mentors
+                if normalize_department(mentor.department)
+                == student_department
+            ]
 
-if not matching_mentors:
-    matching_mentors = mentors
+    if not matching_mentors:
+        matching_mentors = mentors
 
     return render(request, 'mentors/home.html', {
         'mentors': mentors,
@@ -47,27 +54,27 @@ def mentor_login(request):
         form = MentorLoginForm(request.POST)
 
         if form.is_valid():
-            email = form.cleaned_data['email'].strip()
+            email = form.cleaned_data['email']
             password = form.cleaned_data['password']
 
-            mentor = Mentor.objects.filter(
-                email__iexact=email
-            ).first()
+            user = authenticate(
+                request,
+                username=email,
+                password=password
+            )
 
-            if not mentor:
-                messages.error(request, 'Mentor profile not found.')
-            else:
-                user = authenticate(
+            if user is not None:
+                login(request, user)
+                messages.success(
                     request,
-                    username=email,
-                    password=password
+                    'Mentor login successful!'
                 )
-
-                if user is not None:
-                    login(request, user)
-                    return redirect('mentor_appointments')
-                else:
-                    messages.error(request, 'Invalid email or password.')
+                return redirect('mentor_home')
+            else:
+                messages.error(
+                    request,
+                    'Invalid email or password.'
+                )
     else:
         form = MentorLoginForm()
 
@@ -79,3 +86,18 @@ def mentor_login(request):
 def mentor_logout(request):
     logout(request)
     return redirect('mentor_login')
+
+
+@login_required(login_url='mentor_login')
+def mentor_profile(request):
+    email = request.user.email or request.user.username
+
+    mentor = Mentor.objects.filter(
+        email__iexact=email
+    ).first()
+
+    return render(
+        request,
+        'mentors/profile.html',
+        {'mentor': mentor}
+    )

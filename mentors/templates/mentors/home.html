@@ -1,12 +1,18 @@
 {% load static %}
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Mentor Dashboard | MentorConnect</title>
+
     <link rel="stylesheet" href="{% static 'students/style.css' %}">
+
     <style>
         body {
             background: #f1f5ff;
+            margin: 0;
+            font-family: Arial, sans-serif;
         }
 
         .mentor-nav {
@@ -16,12 +22,18 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
         }
 
         .mentor-nav a {
             color: white;
             text-decoration: none;
             margin-left: 20px;
+        }
+
+        .mentor-nav a:hover {
+            color: #a5b4fc;
         }
 
         .mentor-hero {
@@ -61,6 +73,20 @@
             color: #475569;
         }
 
+        .mentor-card a {
+            display: inline-block;
+            background: #3730a3;
+            color: white;
+            padding: 10px 16px;
+            border-radius: 7px;
+            text-decoration: none;
+            margin-top: 10px;
+        }
+
+        .mentor-card a:hover {
+            background: #6366f1;
+        }
+
         .profile-title {
             text-align: center;
             color: #312e81;
@@ -75,14 +101,22 @@
         }
     </style>
 </head>
+
 <body>
 
 <nav class="mentor-nav">
     <h2>MentorConnect</h2>
+
     <div>
         <a href="/mentors/">Dashboard</a>
         <a href="/students/">Student Portal</a>
-        <a href="/mentors/logout/">Logout</a>
+
+        {% if user.is_authenticated %}
+            <a href="{% url 'mentor_profile' %}">My Profile</a>
+            <a href="/mentors/logout/">Logout</a>
+        {% else %}
+            <a href="{% url 'mentor_login' %}">Mentor Login</a>
+        {% endif %}
     </div>
 </nav>
 
@@ -92,6 +126,7 @@
 </header>
 
 <h2 class="profile-title">Our Alumni Mentor Profiles</h2>
+
 {% if user.is_authenticated %}
 <h2 class="profile-title">Recommended Mentors For You</h2>
 
@@ -125,24 +160,34 @@
     {% endfor %}
 </div>
 
+<h2 class="profile-title">Mentor Activities</h2>
+
 <div class="mentor-grid">
+
     <div class="mentor-card">
         <h2>Student Requests</h2>
-        <p>View student mentorship requests.</p>
-        <p>Coming soon</p>
+        <p>View and manage student mentorship requests.</p>
+        <a href="{% url 'mentor_appointments' %}">View Requests</a>
     </div>
 
     <div class="mentor-card">
         <h2>Appointments</h2>
-        <p>Manage mentorship appointments.</p>
-        <p>Coming soon</p>
+        <p>Manage your student appointments.</p>
+        <a href="{% url 'mentor_appointments' %}">View Appointments</a>
     </div>
 
     <div class="mentor-card">
         <h2>Upcoming Meetings</h2>
-        <p>View scheduled mentorship meetings.</p>
-        <p>Coming soon</p>
+        <p>View scheduled meetings and Zoom links.</p>
+        <a href="{% url 'mentor_appointments' %}">View Meetings</a>
     </div>
+
+    <div class="mentor-card">
+        <h2>Student Progress</h2>
+        <p>Track and update student learning progress.</p>
+        <a href="{% url 'add_progress' %}">Update Progress</a>
+    </div>
+
 </div>
 
 <footer class="mentor-footer">
